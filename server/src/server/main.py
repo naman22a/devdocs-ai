@@ -1,6 +1,28 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
-app = FastAPI(title="DevDocs AI")
+from server.api.routes.documents import router as documents_router
+from server.database import create_db_tables
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    create_db_tables()
+    yield
+
+
+app = FastAPI(
+    title="DevDocs AI",
+    description="Ask questions about your technical documentation.",
+    version="1.0.0",
+    lifespan=lifespan,
+)
+
+app.include_router(
+    documents_router,
+    prefix="/api/v1",
+)
 
 
 @app.get("/")
@@ -9,5 +31,5 @@ async def root():
 
 
 @app.get("/health")
-async def health():
+def health_check():
     return {"status": "healthy"}

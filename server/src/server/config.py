@@ -27,6 +27,9 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    # DB
+    database_url: str = f"sqlite:///{BASE_DIR / 'data' / 'devdocs.db'}"
+
 
 @lru_cache
 def get_settings() -> Settings:

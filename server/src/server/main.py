@@ -1,11 +1,14 @@
 from contextlib import asynccontextmanager
 
+from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from server.api.routes.chat import router as chat_router
 from server.api.routes.documents import router as documents_router
 from server.database import create_db_tables
+
+load_dotenv()
 
 
 @asynccontextmanager

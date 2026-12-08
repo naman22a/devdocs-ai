@@ -1,6 +1,6 @@
 from pathlib import Path
 
-import fitz
+import pymupdf
 from langchain_core.documents import Document
 
 SUPPORTED_EXTENSIONS = {".pdf", ".txt", ".md"}
@@ -18,7 +18,7 @@ def load_document(file_path: str | Path, document_id: str) -> list[Document]:
     documents: list[Document] = []
 
     if path.suffix.lower() == ".pdf":
-        with fitz.open(path) as pdf:
+        with pymupdf.open(path) as pdf:
             for page_number, page in enumerate(pdf, start=1):
                 text = page.get_text("text").strip()
 

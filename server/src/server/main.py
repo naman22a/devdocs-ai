@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from server.api.routes.chat import router as chat_router
 from server.api.routes.documents import router as documents_router
 from server.database import create_db_tables
 
@@ -21,6 +22,10 @@ app = FastAPI(
 
 app.include_router(
     documents_router,
+    prefix="/api/v1",
+)
+app.include_router(
+    chat_router,
     prefix="/api/v1",
 )
 

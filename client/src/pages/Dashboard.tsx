@@ -1,5 +1,6 @@
 import DocumentUpload from '../components/documents/DocumentUpload';
 import DocumentList from '../components/documents/DocumentList';
+import ChatPanel from '../components/chat/ChatPanel';
 
 export default function Dashboard() {
     return (
@@ -39,6 +40,8 @@ export default function Dashboard() {
                     <DocumentList />
                 </section>
             </div>
+
+            <ChatPanel />
         </main>
     );
 }

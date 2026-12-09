@@ -1,0 +1,23 @@
+services:
+  api:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    image: devdocs-api:latest
+    container_name: devdocs-api
+    restart: unless-stopped
+
+    ports:
+      - "8000:5000"
+
+    env_file:
+      - ./server/.env
+
+    environment:
+      PYTHONPATH: /app/src
+
+    volumes:
+      - devdocs_uploads:/app/data
+
+volumes:
+  devdocs_uploads:

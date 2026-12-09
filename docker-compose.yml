@@ -1,9 +1,6 @@
 services:
   api:
-    build:
-      context: ./server
-      dockerfile: Dockerfile
-    image: devdocs-api:latest
+    image: naman22a/devdocs-api:latest
     container_name: devdocs-api
     restart: unless-stopped
 

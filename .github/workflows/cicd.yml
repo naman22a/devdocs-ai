@@ -4,6 +4,9 @@ on:
     push:
         branches:
             - master
+        paths:
+            - .github/workflows/**/*.yml
+            - server/**
     workflow_dispatch:
 
 permissions:

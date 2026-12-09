@@ -44,7 +44,7 @@ jobs:
     deploy:
         name: Deploy to ThinkPad Server
         needs: build-and-push
-        runs-on: self-hosted
+        runs-on: [self-hosted, linux, x64, devdocs]
 
         steps:
             - name: Deploy latest image

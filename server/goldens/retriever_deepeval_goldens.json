@@ -1,0 +1,74 @@
+[
+    {
+        "id": "g001",
+        "query": "How do INNER JOIN and LEFT JOIN differ in returning rows from tables?",
+        "ideal_answer": "INNER JOIN returns rows satisfying the join condition, while LEFT JOIN returns all rows from the left table and matching rows from the right table. Unmatched right-side columns in a LEFT JOIN are returned as NULL.",
+        "source": "PostgreSQL.md",
+        "context": [
+            "INNER JOIN returns rows satisfying the join condition.\n\nLEFT JOIN returns all rows from the left table and matching\nrows from the right table.\n\nUnmatched right-side columns are returned as NULL.\n\n```sql\nSELECT users.name, submissions.status\nFROM users\nLEFT JOIN submissions\nON users.id = submissions.user_id;\n```\n\nCROSS JOIN produces the Cartesian product of two tables.\n\n## JSONB\n\nPostgreSQL supports JSON and JSONB data types.\n\nJSON stores the original JSON text.\n\nJSONB stores a decomposed binary representation that\nsupports efficient processing and indexing.\n\n```sql\nCREATE TABLE events (\n    id BIGSERIAL PRIMARY KEY,\n    metadata JSONB NOT NULL\n);\n\nCREATE INDEX idx_events_metadata\nON events USING GIN(metadata);\n```\n\nJSONB is useful for flexible metadata but should not\nautomatically replace normalized relational schemas.\n\n## Connection Pooling\n\nOpening database connections consumes resources.\n\nConnection pooling allows applications to reuse existing\ndatabase connections."
+        ]
+    },
+    {
+        "id": "g002",
+        "query": "Compare RDB and AOF for managing Redis dataset persistence.",
+        "ideal_answer": "RDB creates compact point-in-time snapshots of the dataset, useful for backups but may lose recent changes in case of an unexpected failure. AOF records write operations and supports different synchronization policies, reducing data loss compared to infrequent RDB snapshots.",
+        "source": "Redis.md",
+        "context": [
+            "Expiration removes keys based on their TTL.\n\nEviction removes keys to manage memory pressure.\n\n## Persistence\n\nRedis supports two main persistence mechanisms.\n\n### RDB\n\nRDB creates point-in-time snapshots of the dataset.\n\nRDB snapshots are compact and useful for backups.\n\nChanges made after the latest snapshot may be lost\nduring an unexpected failure.\n\n### AOF\n\nAppend-Only File persistence records write operations.\n\nAOF supports different synchronization policies.\n\nThe everysec policy typically synchronizes data to disk\napproximately once per second.\n\nAOF can reduce the amount of data lost compared with\ninfrequent RDB snapshots.\n\nRedis can use RDB and AOF together.\n\n## Transactions and Atomicity\n\nMULTI begins a Redis transaction.\n\nEXEC executes the queued commands.\n\nDISCARD cancels the queued transaction.\n\n```bash\nMULTI\nINCR counter\nSET status active\nEXEC\n```\n\nRedis executes the queued commands without interleaving\ncommands from other clients."
+        ]
+    },
+    {
+        "id": "g003",
+        "query": "How should untrusted pull request code be handled on production runners?",
+        "ideal_answer": "Untrusted pull request code should not be executed on privileged production runners. This aligns with the principle of least privilege, ensuring that only necessary permissions are granted to workflows.",
+        "source": "GitHub-Actions.md",
+        "context": [
+            "Untrusted pull request code should not be executed on\nprivileged production runners.\n\n## Secrets and Variables\n\nSecrets store sensitive values used by workflows.\n\n```yaml\nsteps:\n    - name: Authenticate\n      env:\n          API_TOKEN: ${{ secrets.API_TOKEN }}\n      run: ./authenticate.sh\n```\n\nRepository variables store non-sensitive configuration.\n\nSecrets can be configured at repository, organization\nor environment scope.\n\nSecrets should not be printed to workflow logs.\n\nAutomatic secret masking is not a complete protection\nagainst accidental disclosure.\n\n## Permissions\n\nGitHub Actions provides a GITHUB_TOKEN for workflow\noperations involving the repository.\n\nThe permissions keyword controls token permissions.\n\n```yaml\npermissions:\n    contents: read\n```\n\nWorkflows should follow the principle of least privilege.\n\nOnly permissions required by a workflow should be granted."
+        ]
+    },
+    {
+        "id": "g004",
+        "query": "Suppose a new runner type is introduced. How would it affect job execution in workflows?",
+        "ideal_answer": "Introducing a new runner type would allow for more flexibility in job execution. Jobs could potentially run on different hardware or operating systems, depending on the capabilities of the new runner type. This could improve performance or compatibility, but would require updating the workflow configuration to specify the new runner type.",
+        "source": "GitHub-Actions.md",
+        "context": [
+            "Scheduled workflows use cron expressions and normally\noperate in UTC unless another supported timezone is configured.\n\n## Jobs and Steps\n\nA job is a collection of steps executed on a runner.\n\nJobs run independently and in parallel by default\nwhen runners are available.\n\nSteps within a job execute sequentially.\n\n```yaml\njobs:\n    test:\n        runs-on: ubuntu-latest\n        steps:\n            - uses: actions/checkout@v4\n\n            - name: Run tests\n              run: npm test\n```\n\nThe uses keyword executes an action.\n\nThe run keyword executes shell commands.\n\nThe needs keyword defines job dependencies.\n\n```yaml\njobs:\n    test:\n        runs-on: ubuntu-latest\n        steps:\n            - run: echo \"Testing\"\n\n    deploy:\n        needs: test\n        runs-on: ubuntu-latest\n        steps:\n            - run: echo \"Deploying\"\n```\n\nThe deploy job normally runs only after the test job\ncompletes successfully.\n\n## Runners\n\nA runner is a machine that executes workflow jobs."
+        ]
+    },
+    {
+        "id": "g005",
+        "query": "Compare the control offered by accessing the Docker daemon socket to other monitoring methods, highlighting differences and similarities.",
+        "ideal_answer": "Accessing the Docker daemon socket provides highly privileged control over the host, allowing for comprehensive management and manipulation of containers. In contrast, common monitoring methods like `docker stats`, `docker inspect`, and `docker ps` offer less privileged access, focusing on resource consumption, container configuration, and basic state information. While `docker stats` and `docker inspect` are part of the monitoring toolkit, they do not grant the same level of control as the daemon socket. The daemon socket can be used to start, stop, or modify containers, whereas monitoring commands are primarily for observing and troubleshooting.",
+        "source": "Docker.md",
+        "context": [
+            "Access to the Docker daemon socket can provide highly\nprivileged control over the host.\n\nContainers alone should not be considered a complete security\nboundary for executing arbitrary untrusted code.\n\n## Monitoring and Troubleshooting\n\nCommon commands include:\n\n```bash\ndocker ps\ndocker logs web\ndocker inspect web\ndocker stats\ndocker exec -it web sh\ndocker compose logs -f\n```\n\ndocker stats displays resource consumption.\n\ndocker inspect provides detailed container configuration\nand runtime state.\n\nA Docker health check reports application health but does not\nautomatically restart an unhealthy standalone container.\n\nRestart policies primarily respond to container termination."
+        ]
+    },
+    {
+        "id": "g006",
+        "query": "What resource limits can Docker containers be assigned?",
+        "ideal_answer": "Docker containers can be assigned CPU and memory limits. For example, you can set a memory limit of 256MB and a CPU limit of 1 using the command:\n```bash\ndocker run --memory=256m --cpus=1 nginx\n```\nThe memory limit restricts container memory consumption, while the CPU option limits available CPU execution capacity.",
+        "source": "Docker.md",
+        "context": [
+            "volumes:\n    postgres_data:\n```\n\nCompose services can communicate using their service names\nwhen connected to the same Compose network.\n\ndepends_on with service_healthy can wait for a dependency\nto pass its configured health check during startup.\n\nIt does not guarantee that the dependency remains healthy.\n\n## Resource Limits\n\nDocker containers can be assigned CPU and memory limits.\n\n```bash\ndocker run --memory=256m --cpus=1 nginx\n```\n\nThe memory limit restricts container memory consumption.\n\nThe CPU option limits available CPU execution capacity.\n\nThe --pids-limit option restricts the number of processes\nand threads available inside a container.\n\n## Container Security\n\nRecommended security practices include:\n\n- Running applications as non-root users.\n- Dropping unnecessary Linux capabilities.\n- Using read-only root filesystems where possible.\n- Applying CPU and memory limits.\n- Avoiding privileged containers.\n- Avoiding unnecessary Docker socket mounts.\n- Keeping base images updated."
+        ]
+    },
+    {
+        "id": "g007",
+        "query": "How do Docker image layers function, and what role do they play in building and caching Docker images?",
+        "ideal_answer": "Docker image layers function by breaking down the filesystem into discrete layers, each representing a step in the Dockerfile. When building an image, Docker can cache these layers. If the inputs for a layer haven't changed, Docker reuses the cached layer, speeding up the build process. This mechanism is crucial for efficient image creation, especially when dependencies or source code don't change.",
+        "source": "Docker.md",
+        "context": [
+            "## Image Layers and Build Cache\n\nDocker images consist of filesystem layers.\n\nDocker can reuse cached build layers when their inputs\nhave not changed.\n\nDependency files should generally be copied before application\nsource code to avoid unnecessary dependency installation.\n\nA .dockerignore file excludes unnecessary files from the\nbuild context.\n\nExamples include:\n\n- .git\n- node_modules\n- .venv\n- Local environment files\n\n## Multi-stage Builds\n\nMulti-stage builds use multiple FROM instructions.\n\nThey allow build tools and intermediate artifacts to remain\noutside the final runtime image.\n\nThis can reduce image size and the number of unnecessary\npackages included in production.\n\n## Storage\n\nContainer writable layers are not suitable for durable\napplication data.\n\nData in a writable layer is lost when its container is removed.\n\nDocker supports three common storage mechanisms:\n\n### Named Volumes\n\nVolumes are managed by Docker and can persist independently\nof individual containers."
+        ]
+    },
+    {
+        "id": "g008",
+        "query": "Compare DISCARD and WATCH commands in Redis, focusing on their effects on transactions.",
+        "ideal_answer": "The `DISCARD` command cancels a Redis transaction, discarding all the commands in the current transaction. On the other hand, the `WATCH` command enables optimistic concurrency control by monitoring one or more keys. If any of the watched keys change before the `EXEC` command is issued, the transaction is aborted.",
+        "source": "Redis.md",
+        "context": [
+            "DISCARD cancels the queued transaction.\n\n```bash\nMULTI\nINCR counter\nSET status active\nEXEC\n```\n\nRedis executes the queued commands without interleaving\ncommands from other clients.\n\nRedis transactions do not provide SQL-style rollback\nfor individual command execution errors.\n\nWATCH enables optimistic concurrency control.\n\nIf a watched key changes before EXEC, the transaction\nis aborted.\n\nLua scripts can execute multiple Redis operations atomically\nwith respect to other commands.\n\n## Pub/Sub\n\nRedis Pub/Sub allows publishers to send messages to channels.\n\n```bash\nSUBSCRIBE notifications\nPUBLISH notifications \"New event\"\n```\n\nPub/Sub uses at-most-once delivery semantics.\n\nDisconnected subscribers do not receive messages that\nwere published while they were disconnected.\n\nRedis Streams are more suitable when messages need to be\nretained and acknowledged.\n\n## Task Queues\n\nRedis can serve as the storage backend for task queue systems.\n\nBullMQ is a Node.js queue library built on Redis."
+        ]
+    }
+]

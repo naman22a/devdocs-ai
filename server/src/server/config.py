@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     # Pinecone Configuration
     pinecone_api_key: SecretStr
     pinecone_index_name: str = "devdocs-ai-vectors"
+    pinecone_eval_namespace: str = "devdocs-evaluation"
 
     # Storage
     upload_dir: Path = Path("./data/uploads")

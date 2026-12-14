@@ -10,6 +10,7 @@ from server.rag.vector_store import add_documents
 def ingest_document(
     file_path: str | Path,
     document_id: str,
+    namespace: str | None = None,
 ) -> dict:
     # 1. Load the document
     documents = load_document(file_path, document_id)
@@ -27,7 +28,7 @@ def ingest_document(
     chunk_ids = [f"{document_id}-{index}" for index in range(len(chunks))]
 
     # 4. Store chunks and embeddings in Pinecone
-    inserted_ids = add_documents(chunks, ids=chunk_ids)
+    inserted_ids = add_documents(chunks, ids=chunk_ids, namespace=namespace)
 
     return {
         "document_id": document_id,

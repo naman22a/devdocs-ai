@@ -3,3 +3,12 @@
 ```bash
 uv run uvicorn server.main:app --reload --port 5000
 ```
+
+## Retriever Evaluation Results
+
+```bash
+source_hit: 1.0000
+source_precision: 0.9688
+ContextualRecallMetric: 0.8125
+ContextualPrecisionMetric: 0.8750
+```

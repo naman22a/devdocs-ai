@@ -1,0 +1,90 @@
+"""
+evals/eval_generator.py
+=======================
+Component-level evaluation of the GENERATOR, in isolation.
+
+Faithfulness: of the claims in the generated answer, how many are supported
+by the context it was given? (Did the generator make things up?)
+
+ISOLATION: we feed the generator the GOLDEN context (the known-good chunks
+from the faithfulness dataset), NOT the retriever's output. So a low score
+is purely the generator's fault --- the context was already correct.
+
+    python -m evals.eval_generator
+"""
+
+import os
+
+from deepeval import evaluate
+from deepeval.metrics import AnswerRelevancyMetric, FaithfulnessMetric
+from deepeval.models.llms import OllamaModel
+from deepeval.test_case import LLMTestCase
+from dotenv import load_dotenv
+from langchain_core.documents import Document
+
+from evals.harness import load_goldens, print_summary, summarize_by_metric
+from src.server.rag.chain import build_rag_chain, format_documents
+
+load_dotenv()
+
+GOLDEN_PATH = "goldens/faithfulness_dataset.json"
+JUDGE_MODEL = OllamaModel(
+    model=os.environ["DEEPEVAL_OLLAMA_MODEL"],
+    base_url=os.environ["DEEPEVAL_OLLAMA_BASE_URL"],
+)
+THRESHOLD = 0.7
+
+
+def run():
+    # 1. LOAD the faithfulness golden set (query + ideal_context)
+    goldens = load_goldens(GOLDEN_PATH)
+
+    # 2. RUN THE GENERATOR on the GOLDEN context (isolation), build one test case each
+    test_cases = []
+    for g in goldens:
+        context = g["ideal_context"]  # known-good context (list of chunk strings)
+        context_docs = [
+            Document(
+                page_content=chunk, metadata={"document_name": g["source_sessions"][0]}
+            )
+            for chunk in context
+        ]
+
+        answer_text = build_rag_chain().invoke(
+            {
+                "question": g["query"],
+                "context": format_documents(context_docs),
+            }
+        )
+        answer = {"answer": answer_text}
+
+        test_cases.append(
+            LLMTestCase(
+                input=g["query"],
+                actual_output=answer["answer"],  # the generated answer we're judging
+                retrieval_context=context,  # faithfulness checks the answer against THIS
+                # no expected_output --- faithfulness never reads it
+            )
+        )
+
+    # 3. THE METRICS --- decompose actual_output into claims, attribute each to context
+    metrics = [
+        FaithfulnessMetric(
+            threshold=THRESHOLD,
+            model=JUDGE_MODEL,
+            include_reason=True,  # prints WHY each score --- shows which claims were unsupported
+        ),
+        AnswerRelevancyMetric(
+            threshold=THRESHOLD,
+            model=JUDGE_MODEL,
+            include_reason=True,
+        ),
+    ]
+
+    # 4. EVALUATE --- runs the metrics on every case, prints a report
+    result = evaluate(test_cases=test_cases, metrics=metrics)
+    return summarize_by_metric(result)
+
+
+if __name__ == "__main__":
+    print_summary("generator", run())

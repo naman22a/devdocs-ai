@@ -12,3 +12,14 @@ source_precision: 0.9688
 ContextualRecallMetric: 0.8125
 ContextualPrecisionMetric: 0.8750
 ```
+
+## Generator Evaluation Results
+
+```bash
+============================================================
+generator  (per-metric summary)
+============================================================
+  Faithfulness               pass_rate=   73%  avg=0.86  n=11
+  Answer Relevancy           pass_rate=   91%  avg=0.93  n=11
+============================================================
+```

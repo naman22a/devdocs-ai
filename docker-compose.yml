@@ -14,7 +14,9 @@ services:
       PYTHONPATH: /app/src
 
     volumes:
-      - devdocs_uploads:/app/data
+      - devdocs_uploads:/app/uploads
+      - devdocs_data:/app/data
 
 volumes:
   devdocs_uploads:
+  devdocs_data:

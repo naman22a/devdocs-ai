@@ -227,3 +227,5 @@ __marimo__/
 ./data/uploads
 ./data/devdocs.db
 devdocs.db
+uploads
+.deepeval

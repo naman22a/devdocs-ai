@@ -8,22 +8,24 @@ from server.rag.embeddings import get_embeddings
 
 
 @lru_cache
-def get_vector_store() -> PineconeVectorStore:
+def get_vector_store(namespace: str | None = None) -> PineconeVectorStore:
     return PineconeVectorStore(
         index_name=settings.pinecone_index_name,
         embedding=get_embeddings(),
         pinecone_api_key=settings.pinecone_api_key.get_secret_value(),
+        namespace=namespace,
     )
 
 
 def add_documents(
     documents: list[Document],
     ids: list[str] | None = None,
+    namespace: str | None = None,
 ) -> list[str]:
     if not documents:
         return []
 
-    return get_vector_store().add_documents(
+    return get_vector_store(namespace=namespace).add_documents(
         documents=documents,
         ids=ids,
     )

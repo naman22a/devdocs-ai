@@ -30,6 +30,9 @@ COPY --from=builder /opt/venv /opt/venv
 
 COPY --chown=app:app . .
 
+RUN mkdir -p /app/data/uploads && \
+    chown -R app:app /app/data
+
 USER app
 
 EXPOSE 5000

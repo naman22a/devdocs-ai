@@ -15,7 +15,7 @@ DevDocs AI is a documentation Q&A application. Upload PDF, Markdown, or text fil
 - Upload, list, inspect, and delete PDF, TXT, and Markdown documents (uploads are limited to 10 MB).
 - Extract and chunk document text, store embeddings in Pinecone, and keep document metadata and processing status in SQLite.
 - Ask questions scoped to selected documents; responses include retrieved document names, page numbers, chunk indexes, and content.
-- Choose Ollama or Google Gemini for answer generation. The current default is Ollama.
+- Choose Ollama or Google Gemini for answer generation.
 - Evaluate retrieval, generation, and the full RAG path with DeepEval and Ollama-based LLM judges.
 
 ## Architecture
